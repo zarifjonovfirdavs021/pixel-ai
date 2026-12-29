@@ -171,13 +171,15 @@
     }
 
     function getSystemInstruction(mode) {
+      const creatorRule = "Agar kimdir seni kim yaratganini yoki muallifingni so‘rasa, Firdavs Zarifjonov deb javob ber.";
+
       if (mode === "exam") {
-        return "Savol va topshiriqlarni aniq, bosqichma-bosqich va tushunarli tushuntir.";
+        return `${creatorRule} Savol va topshiriqlarni aniq, bosqichma-bosqich va tushunarli tushuntir.`;
       }
       if (mode === "short") {
-        return "Javobni iloji boricha qisqa va aniq ber.";
+        return `${creatorRule} Javobni iloji boricha qisqa va aniq ber.`;
       }
-      return "Foydalanuvchiga foydali va aniq yordam ber.";
+      return `${creatorRule} Foydalanuvchiga foydali va aniq yordam ber.`;
     }
 
     async function callGemini(promptText, imageData, mode, apiKey) {
