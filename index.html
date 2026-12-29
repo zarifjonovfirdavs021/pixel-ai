@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Pixel AI</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #010409;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --blue: #2f81f7;
+      --green: #238636;
+      --green-hover: #2ea043;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .gh-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .gh-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .gh-badge {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-weight: 500;
+    }
+    .gh-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button, select, input[type="password"], input[type="text"] {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+    }
+    button { cursor: pointer; transition: 0.15s; }
+    button:hover { border-color: var(--muted); background: #21262d; }
+    button.btn-green { background: var(--green); border-color: rgba(240,246,252,0.1); color: #fff; font-weight: 600; }
+    button.btn-green:hover { background: var(--green-hover); }
+    button.btn-blue { background: var(--blue); border-color: transparent; color: #fff; font-weight: 600; }
+
+    .main-wrap {
+      width: 100%;
+      max-width: 1020px;
+      margin: 18px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .repo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .repo-path { font-size: 0.96rem; }
+    .repo-path strong { color: #58a6ff; }
+    .repo-sub { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+
+    .api-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .api-panel.open { display: flex; }
+    .api-panel input { flex: 1; min-width: 220px; background: var(--surface-2); }
+
+    .chat-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 380px;
+    }
+    .chat-topbar {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    .chat-messages {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 60vh;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      line-height: 1.55;
+      font-size: 0.93rem;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .msg.user { align-self: flex-end; background: #1f6feb; color: #fff; }
+    .msg.ai { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); }
+    .msg img { max-width: 240px; border-radius: 6px; margin-bottom: 6px; display: block; }
+
+    .preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .preview-bar.active { display: flex; }
+    .preview-bar img { width: 44px; height: 44px; object-fit: cover; border-radius: 4px; }
+
+    .chat-input-row {
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .chat-input-row input[type="text"] { flex: 1; background: var(--surface); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 4, 9, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-width: 480px;
+      width: 100%;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-box p { color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+    .status-text { font-size: 0.82rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="gh-header">
+    <div class="gh-brand">
+      <span>⚡ Pixel AI</span>
+      <span class="gh-badge">Web • Win • Android</span>
+    </div>
+    <div class="gh-nav">
+      <select id="modeSelect" title="Rejim">
+        <option value="chat">Oddiy suhbat</option>
+        <option value="exam40">Baholash (40/40)</option>
+        <option value="exam50">Baholash (48/50)</option>
+        <option value="vision">Rasm / Kamera tahlili</option>
+      </select>
+      <button id="apiToggleBtn" type="button">API Kalit</button>
+      <button id="winInfoBtn" type="button">Windows (.exe)</button>
+      <button id="androidInfoBtn" type="button">Android</button>
+      <button id="clearChatBtn" type="button">Tozalash</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <section class="repo-card">
+      <div>
+        <div class="repo-path">zarifjonovfirdavs021 / <strong>pixel-ai</strong></div>
+        <div class="repo-sub">Pixel AI — Yagona platforma (GitHub Pages + Python Desktop)</div>
+      </div>
+      <button id="copyUrlBtn" class="btn-green" type="button">Havolani nusxalash</button>
+    </section>
+
+    <section id="apiPanel" class="api-panel">
+      <input id="apiKeyInput" type="password" placeholder="Gemini API kalitini kiriting (AIza...)..." />
+      <button id="saveApiBtn" class="btn-blue" type="button">Saqlash</button>
+      <span id="apiStatus" class="status-text"></span>
+    </section>
+
+    <section class="chat-panel">
+      <div class="chat-topbar">
+        <span>Pixel AI • index.html</span>
+        <span id="activeModeLabel">Rejim: Oddiy suhbat</span>
+      </div>
+
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <div id="previewBar" class="preview-bar">
+        <img id="previewThumb" alt="Rasm" />
+        <span id="previewTitle"></span>
+        <button id="clearImgBtn" type="button">Olib tashlash</button>
+      </div>
+
+      <form id="messageForm" class="chat-input-row">
+        <input id="imagePicker" type="file" accept="image/*" capture="environment" hidden />
+        <button id="pickImgBtn" type="button" title="Rasm yoki kamera">📷</button>
+        <input id="messageInput" type="text" placeholder="Pixel AI’ga savol yoki topshiriq yozing..." autocomplete="off" />
+        <button class="btn-green" type="submit">Yuborish</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="infoModal" class="modal-bg">
+    <div class="modal-box">
+      <h3 id="infoTitle">Ma’lumot</h3>
+      <p id="infoDesc"></p>
+      <button id="closeInfoBtn" class="btn-blue" type="button">Yopish</button>
+    </div>
+  </div>
+
+  <script>
+    const KEY_STORAGE = "pixel_ai_gemini_key_v2";
+    const HISTORY_STORAGE = "pixel_ai_history_v1";
+
+    const apiToggleBtn = document.getElementById("apiToggleBtn");
+    const apiPanel = document.getElementById("apiPanel");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const saveApiBtn = document.getElementById("saveApiBtn");
+    const apiStatus = document.getElementById("apiStatus");
+    const modeSelect = document.getElementById("modeSelect");
+    const activeModeLabel = document.getElementById("activeModeLabel");
+    const chatMessages = document.getElementById("chatMessages");
+    const messageForm = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
+    const pickImgBtn = document.getElementById("pickImgBtn");
+    const imagePicker = document.getElementById("imagePicker");
+    const previewBar = document.getElementById("previewBar");
+    const previewThumb = document.getElementById("previewThumb");
+    const previewTitle = document.getElementById("previewTitle");
+    const clearImgBtn = document.getElementById("clearImgBtn");
+    const infoModal = document.getElementById("infoModal");
+    const infoTitle = document.getElementById("infoTitle");
+    const infoDesc = document.getElementById("infoDesc");
+
+    let selectedImage = null;
+    let history = [];
+
+    function saveHistory() {
+      try {
+        const trimmed = history.slice(-30).map(item => ({
+          role: item.role,
+          text: item.text
+        }));
+        localStorage.setItem(HISTORY_STORAGE, JSON.stringify(trimmed));
+      } catch {}
+    }
+
+    function addBubble(role, text, imgSrc = null, persist = true) {
+      const box = document.createElement("div");
+      box.className = `msg ${role}`;
+      if (imgSrc) {
+        const img = document.createElement("img");
+        img.src = imgSrc;
+        box.appendChild(img);
+      }
+      const span = document.createElement("span");
+      span.textContent = text;
+      box.appendChild(span);
+      chatMessages.appendChild(box);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      if (persist) {
+        history.push({ role, text });
+        saveHistory();
+      }
+      return span;
+    }
+
+    function loadHistory() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(HISTORY_STORAGE) || "[]");
+        if (Array.isArray(raw) && raw.length > 0) {
+          history = raw;
+          raw.forEach(m => addBubble(m.role, m.text, null, false));
+          return;
+        }
+      } catch {}
+      addBubble("ai", "Salom! Men Pixel AI yordamchiman. Savol yozing, rasm yuboring yoki o‘quv rejimini tanlang.", null, false);
+    }
+
+    function syncKeyStatus() {
+      const saved = localStorage.getItem(KEY_STORAGE) || "";
+      apiKeyInput.value = saved;
+      apiStatus.textContent = saved ? "API kalit saqlangan." : "API kalit kiritilmagan.";
+    }
+
+    syncKeyStatus();
+    loadHistory();
+
+    apiToggleBtn.addEventListener("click", () => apiPanel.classList.toggle("open"));
+
+    saveApiBtn.addEventListener("click", () => {
+      const val = apiKeyInput.value.trim();
+      if (!val) {
+        localStorage.removeItem(KEY_STORAGE);
+        apiStatus.textContent = "Kalit tozalandi.";
+        return;
+      }
+      localStorage.setItem(KEY_STORAGE, val);
+      apiStatus.textContent = "Saqlandi!";
+    });
+
+    modeSelect.addEventListener("change", () => {
+      activeModeLabel.textContent = "Rejim: " + modeSelect.options[modeSelect.selectedIndex].text;
+    });
+
+    document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        alert("Havola nusxalandi!");
+      } catch {
+        alert("Manzil: " + window.location.href);
+      }
+    });
+
+    pickImgBtn.addEventListener("click", () => imagePicker.click());
+
+    imagePicker.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        selectedImage = {
+          base64: dataUrl.split(",")[1],
+          mimeType: file.type || "image/jpeg",
+          dataUrl
+        };
+        previewThumb.src = dataUrl;
+        previewTitle.textContent = file.name;
+        previewBar.classList.add("active");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearImgBtn.addEventListener("click", () => {
+      selectedImage = null;
+      imagePicker.value = "";
+      previewBar.classList.remove("active");
+    });
+
+    function buildInstruction(mode) {
+      const base = "Sen Pixel AI ismli aqlli, samimiy va aniq javob beradigan O‘zbek tilidagi yordamchisan.";
+      if (mode === "exam40") return base + " Savol va testlarni 40/40 darajada aniq tushuntirib yech.";
+      if (mode === "exam50") return base + " 48/50 ballik yuqori natija uchun batafsil tahlil, formula va xulosa ber.";
+      if (mode === "vision") return base + " Rasmdagi matn, jadval yoki masalani aniqlab, tushunarli javob yoz.";
+      return base;
+    }
+
+    async function sendToGemini(prompt, imgObj, mode) {
+      const apiKey = localStorage.getItem(KEY_STORAGE);
+      if (!apiKey) {
+        return "«API Kalit» tugmasini bosib, Gemini API kalitingizni kiriting va saqlang.";
+      }
+
+      const parts = [];
+      if (imgObj) {
+        parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
+      }
+      parts.push({ text: prompt || "Rasmdagi ma’lumotni tahlil qilib ber." });
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: buildInstruction(mode) }] },
+            contents: [{ role: "user", parts }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          return data?.error?.message || "So‘rovda vaqtinchalik xatolik yuz berdi.";
+        }
+        return data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim()
+          || "Javob bo‘sh qaytdi, savolni boshqacharoq yozib ko‘ring.";
+      } catch {
+        return "Internet aloqasini tekshirib, qaytadan urinib ko‘ring.";
+      }
+    }
+
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      const imgCopy = selectedImage;
+      if (!text && !imgCopy) return;
+
+      addBubble("user", text || "(Rasm yuborildi)", imgCopy?.dataUrl || null, true);
+      messageInput.value = "";
+      if (imgCopy) clearImgBtn.click();
+
+      const aiTextEl = addBubble("ai", "Pixel AI javob tayyorlamoqda...", null, false);
+      const reply = await sendToGemini(text, imgCopy, modeSelect.value);
+      aiTextEl.textContent = reply;
+      history.push({ role: "ai", text: reply });
+      saveHistory();
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    });
+
+    document.getElementById("clearChatBtn").addEventListener("click", () => {
+      history = [];
+      localStorage.removeItem(HISTORY_STORAGE);
+      chatMessages.innerHTML = "";
+      addBubble("ai", "Chat tozalandi. Pixel AI’ga yangi savol bering!", null, false);
+    });
+
+    function showModal(title, desc) {
+      infoTitle.textContent = title;
+      infoDesc.textContent = desc;
+      infoModal.classList.add("open");
+    }
+
+    document.getElementById("winInfoBtn").addEventListener("click", () => {
+      showModal("Windows (.exe)", "ai_app\\dist\\Pixel_AI.exe faylini ishga tushiring.");
+    });
+
+    document.getElementById("androidInfoBtn").addEventListener("click", () => {
+      showModal("Android", "Chrome’da sahifani ochib, menyudan «Add to Home screen» (Bosh ekranga qo‘shish) ni bosing.");
+    });
+
+    document.getElementById("closeInfoBtn").addEventListener("click", () => infoModal.classList.remove("open"));
+    infoModal.addEventListener("click", (e) => {
+      if (e.target === infoModal) infoModal.classList.remove("open");
+    });
+  </script>
+</body>
+</html>
