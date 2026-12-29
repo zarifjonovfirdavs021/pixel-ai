@@ -1,263 +1,131 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1021">
   <title>Pixel AI</title>
+
+  <!-- Brauzer va asosiy ekran ikonkalari -->
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+
+  <!-- Ichiga birlashtirilgan Web App Manifest -->
+  <link rel="manifest" id="app-manifest">
+  <script>
+    const manifest = {
+      name: "Pixel AI",
+      short_name: "Pixel AI",
+      start_url: window.location.href,
+      display: "standalone",
+      background_color: "#0b1021",
+      theme_color: "#0b1021",
+      icons: [
+        { src: new URL("logo.png", window.location.href).href, sizes: "192x192", type: "image/png" },
+        { src: new URL("logo.png", window.location.href).href, sizes: "512x512", type: "image/png" }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    document.getElementById("app-manifest").href = URL.createObjectURL(blob);
+  </script>
+
   <style>
-    body {
+    * {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f1115;
-      color: #e6e8ec;
-    }
-    .app {
-      max-width: 780px;
-      margin: 0 auto;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-      gap: 12px;
+      padding: 0;
       box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    .topbar, .controls {
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #171f42, #0b1021 70%);
+      color: #f8fafc;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
-    button, select, input {
-      background: #1b1f27;
-      color: #e6e8ec;
-      border: 1px solid #2e3542;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 14px;
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    button.primary {
-      background: #1f8f4e;
-      border-color: #1f8f4e;
-      color: #fff;
+
+    .logo {
+      width: 112px;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 32px rgba(99, 102, 241, 0.35);
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
       font-weight: 600;
+      color: #ffffff;
+      text-decoration: none;
+      background: linear-gradient(90deg, #0ea5e9, #8b5cf6, #ec4899);
       cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
     }
-    .chat {
-      flex: 1;
-      background: #151820;
-      border: 1px solid #262c38;
-      border-radius: 12px;
-      padding: 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+
+    .btn:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
     }
-    .msg {
-      padding: 10px 12px;
-      border-radius: 10px;
-      max-width: 85%;
-      white-space: pre-wrap;
-      line-height: 1.45;
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: #2563eb;
-      color: #fff;
-    }
-    .msg.ai {
-      align-self: flex-start;
-      background: #202531;
-      border: 1px solid #303849;
-    }
-    .composer {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .composer input[type="text"] {
-      flex: 1;
-    }
-    .preview {
-      max-width: 140px;
-      border-radius: 8px;
-      display: none;
+
+    .footer {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: #64748b;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <strong>⚡ Pixel AI</strong>
-      <select id="modeSelect">
-        <option value="chat">Oddiy suhbat</option>
-        <option value="exam">BSB / CHSB yordamchi</option>
-        <option value="short">Qisqa javob</option>
-      </select>
-      <button id="keyBtn" type="button">API Kalit</button>
-      <button id="clearBtn" type="button">Tozalash</button>
-    </div>
-
-    <div id="chatBox" class="chat"></div>
-
-    <img id="imgPreview" class="preview" alt="Rasm" />
-
-    <form id="chatForm" class="composer">
-      <input id="imgInput" type="file" accept="image/*" capture="environment" hidden />
-      <button id="camBtn" type="button">📷</button>
-      <input id="promptInput" type="text" placeholder="Pixel AI’ga savol yoki topshiriq..." autocomplete="off" />
-      <button class="primary" type="submit">Yuborish</button>
-    </form>
-  </div>
+  <main class="card">
+    <img src="logo.png" alt="Pixel AI Logo" class="logo">
+    <h1>Pixel AI</h1>
+    <p>Sun’iy intellekt yordamchingiz. Tezkor javoblar, tahlil va kundalik vazifalar uchun bitta platforma.</p>
+    <a href="#" class="btn" onclick="startApp(event)">Boshlash</a>
+    <div class="footer">© 2026 Pixel AI</div>
+  </main>
 
   <script>
-    const MODELS = [
-      "gemini-3.5-flash-lite",
-      "gemini-3.5-flash",
-      "gemini-2.5-flash-lite"
-    ];
-
-    const chatBox = document.getElementById("chatBox");
-    const modeSelect = document.getElementById("modeSelect");
-    const promptInput = document.getElementById("promptInput");
-    const imgInput = document.getElementById("imgInput");
-    const imgPreview = document.getElementById("imgPreview");
-    const chatForm = document.getElementById("chatForm");
-
-    let attachedImage = null; // { base64, mimeType }
-
-    function getApiKey() {
-      return localStorage.getItem("pixel_ai_api_key") || "";
+    function startApp(event) {
+      event.preventDefault();
+      alert("Pixel AI ishga tushmoqda!");
+      // Bu yerga o'zingizning asosiy sahifa yoki chat funksiyangizni ulashingiz mumkin
     }
-
-    document.getElementById("keyBtn").addEventListener("click", () => {
-      const current = getApiKey();
-      const next = prompt("Gemini API kalitni kiriting:", current);
-      if (next !== null) {
-        localStorage.setItem("pixel_ai_api_key", next.trim());
-      }
-    });
-
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      chatBox.innerHTML = "";
-      attachedImage = null;
-      imgPreview.style.display = "none";
-      imgInput.value = "";
-    });
-
-    document.getElementById("camBtn").addEventListener("click", () => imgInput.click());
-
-    imgInput.addEventListener("change", () => {
-      const file = imgInput.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = String(reader.result || "");
-        const base64 = result.split(",")[1] || "";
-        attachedImage = { base64, mimeType: file.type || "image/jpeg" };
-        imgPreview.src = result;
-        imgPreview.style.display = "block";
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function addMessage(text, role) {
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      div.textContent = text;
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
-      return div;
-    }
-
-    function getSystemInstruction(mode) {
-      if (mode === "exam") {
-        return "Savol va topshiriqlarni aniq, bosqichma-bosqich va tushunarli tushuntir.";
-      }
-      if (mode === "short") {
-        return "Javobni iloji boricha qisqa va aniq ber.";
-      }
-      return "Foydalanuvchiga foydali va aniq yordam ber.";
-    }
-
-    async function callGemini(promptText, imageData, mode, apiKey) {
-      const parts = [];
-      if (imageData?.base64) {
-        parts.push({
-          inline_data: {
-            mime_type: imageData.mimeType,
-            data: imageData.base64
-          }
-        });
-      }
-      parts.push({ text: promptText || "Rasmdagi topshiriqni tahlil qil." });
-
-      const payload = {
-        system_instruction: {
-          parts: [{ text: getSystemInstruction(mode) }]
-        },
-        contents: [{ parts }]
-      };
-
-      let lastError = "Noma’lum xato";
-
-      for (const model of MODELS) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        try {
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          const data = await res.json();
-
-          if (!res.ok) {
-            lastError = data?.error?.message || `HTTP ${res.status}`;
-            continue;
-          }
-
-          const reply = data?.candidates?.[0]?.content?.parts
-            ?.map(p => p.text || "")
-            .join("")
-            .trim();
-
-          if (reply) return reply;
-          lastError = "Bo‘sh javob qaytdi";
-        } catch (err) {
-          lastError = err.message || "Tarmoq xatosi";
-        }
-      }
-
-      throw new Error(lastError);
-    }
-
-    chatForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const apiKey = getApiKey();
-      if (!apiKey) {
-        alert("Avval 'API Kalit' tugmasi orqali kalitni kiriting.");
-        return;
-      }
-
-      const text = promptInput.value.trim();
-      if (!text && !attachedImage) return;
-
-      addMessage(text || "[Rasm yuborildi]", "user");
-      const loadingMsg = addMessage("Yozmoqda...", "ai");
-
-      const currentImage = attachedImage;
-      promptInput.value = "";
-      attachedImage = null;
-      imgPreview.style.display = "none";
-      imgInput.value = "";
-
-      try {
-        const answer = await callGemini(text, currentImage, modeSelect.value, apiKey);
-        loadingMsg.textContent = answer;
-      } catch (err) {
-        loadingMsg.textContent = "Xato: " + err.message;
-      }
-    });
   </script>
 </body>
 </html>
