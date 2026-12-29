@@ -8,7 +8,7 @@ import urllib.request
 import urllib.error
 
 APP_NAME = "Pixel AI"
-MODEL_NAME = "gemini-2.5-flash"
+MODEL_NAME = "gemini-3.5-lite"
 
 def app_dir() -> str:
     if getattr(sys, "frozen", False):
