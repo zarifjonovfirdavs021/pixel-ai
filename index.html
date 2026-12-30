@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pixel AI</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <style>
     body {
       margin: 0;
@@ -21,11 +23,24 @@
       gap: 12px;
       box-sizing: border-box;
     }
-    .topbar, .controls {
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+    }
+    .logo-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px 0 2px;
+    }
+    .logo-row img {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     button, select, input {
       background: #1b1f27;
@@ -70,6 +85,18 @@
       background: #202531;
       border: 1px solid #303849;
     }
+    .status-note {
+      font-size: 13px;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: none;
+    }
+    .status-note.active {
+      display: block;
+    }
     .composer {
       display: flex;
       gap: 8px;
@@ -88,7 +115,7 @@
 <body>
   <div class="app">
     <div class="topbar">
-      <strong>⚡ Pixel AI</strong>
+      <strong>Pixel AI</strong>
       <select id="modeSelect">
         <option value="chat">Oddiy suhbat</option>
         <option value="exam">BSB / CHSB yordamchi</option>
@@ -97,6 +124,12 @@
       <button id="keyBtn" type="button">API Kalit</button>
       <button id="clearBtn" type="button">Tozalash</button>
     </div>
+
+    <div class="logo-row">
+      <img src="./logo.png" alt="Pixel AI Logo" onerror="this.parentElement.style.display='none'" />
+    </div>
+
+    <div id="statusNote" class="status-note"></div>
 
     <div id="chatBox" class="chat"></div>
 
@@ -118,6 +151,7 @@
     ];
 
     const chatBox = document.getElementById("chatBox");
+    const statusNote = document.getElementById("statusNote");
     const modeSelect = document.getElementById("modeSelect");
     const promptInput = document.getElementById("promptInput");
     const imgInput = document.getElementById("imgInput");
@@ -125,6 +159,16 @@
     const chatForm = document.getElementById("chatForm");
 
     let attachedImage = null; // { base64, mimeType }
+
+    function showNote(message) {
+      statusNote.textContent = message;
+      statusNote.classList.add("active");
+    }
+
+    function clearNote() {
+      statusNote.textContent = "";
+      statusNote.classList.remove("active");
+    }
 
     function getApiKey() {
       return localStorage.getItem("pixel_ai_api_key") || "";
@@ -135,6 +179,7 @@
       const next = prompt("Gemini API kalitni kiriting:", current);
       if (next !== null) {
         localStorage.setItem("pixel_ai_api_key", next.trim());
+        clearNote();
       }
     });
 
@@ -143,6 +188,7 @@
       attachedImage = null;
       imgPreview.style.display = "none";
       imgInput.value = "";
+      clearNote();
     });
 
     document.getElementById("camBtn").addEventListener("click", () => imgInput.click());
@@ -171,7 +217,7 @@
     }
 
     function getSystemInstruction(mode) {
-      const creatorRule = "Agar kimdir seni kim yaratganini yoki muallifingni so‘rasa, Firdavs Zarifjonov deb javob ber.";
+      const creatorRule = "Muallif yoki yaratuvchi haqida faqat foydalanuvchi buni aniq so‘ragandagina ayt va javobda Firdavs Zarifjonov deb ko‘rsat; boshqa savollarda muallifni eslatma.";
 
       if (mode === "exam") {
         return `${creatorRule} Savol va topshiriqlarni aniq, bosqichma-bosqich va tushunarli tushuntir.`;
@@ -237,10 +283,11 @@
       e.preventDefault();
       const apiKey = getApiKey();
       if (!apiKey) {
-        alert("Avval 'API Kalit' tugmasi orqali kalitni kiriting.");
+        showNote("Avval 'API Kalit' tugmasi orqali kalitni kiriting.");
         return;
       }
 
+      clearNote();
       const text = promptInput.value.trim();
       if (!text && !attachedImage) return;
 
