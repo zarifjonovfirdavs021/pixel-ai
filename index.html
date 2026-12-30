@@ -138,8 +138,8 @@
       padding: 6px 8px;
     }
     .plus-btn {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 999px;
       padding: 0;
       font-size: 22px;
@@ -147,6 +147,7 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      touch-action: manipulation;
     }
     .composer input[type="text"] {
       flex: 1;
@@ -156,9 +157,11 @@
       padding: 8px 6px;
     }
     .attach-menu {
-      position: absolute;
-      left: 0;
-      bottom: 58px;
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 78px;
+      max-width: 240px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -166,9 +169,8 @@
       display: none;
       flex-direction: column;
       gap: 4px;
-      min-width: 190px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      z-index: 30;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      z-index: 60;
     }
     .attach-menu.open { display: flex; }
     .attach-menu button {
@@ -340,6 +342,7 @@
     let attachment = null; // { kind: "image" | "file", name, mimeType, base64?, text? }
     let sessions = loadSessions();
     let activeSessionId = sessions[0]?.id || createSession();
+    let isSending = false;
 
     function loadSessions() {
       try {
@@ -502,20 +505,25 @@
       renderHistory();
     });
 
-    // + menyusi
-    plusBtn.addEventListener("click", (e) => {
+    // + menyusi (pointerdown bilan kechikish va to‘qnashuvsiz)
+    plusBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
       e.stopPropagation();
       attachMenu.classList.toggle("open");
     });
-    document.addEventListener("click", () => attachMenu.classList.remove("open"));
+    document.addEventListener("pointerdown", (e) => {
+      if (!attachMenu.contains(e.target) && e.target !== plusBtn) {
+        attachMenu.classList.remove("open");
+      }
+    });
 
     camOption.addEventListener("click", () => {
       attachMenu.classList.remove("open");
-      camInput.click();
+      requestAnimationFrame(() => camInput.click());
     });
     fileOption.addEventListener("click", () => {
       attachMenu.classList.remove("open");
-      fileInput.click();
+      requestAnimationFrame(() => fileInput.click());
     });
 
     function clearAttachment() {
@@ -580,6 +588,16 @@
       return `${creatorRule} Foydalanuvchiga foydali va aniq yordam ber.`;
     }
 
+    async function fetchWithTimeout(url, options, ms = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function callGemini(promptText, currentAttach, mode, apiKey) {
       const parts = [];
       if (currentAttach?.base64) {
@@ -601,7 +619,7 @@
       for (const model of MODELS) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
         try {
-          const res = await fetch(url, {
+          const res = await fetchWithTimeout(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
@@ -615,7 +633,7 @@
           if (reply) return reply;
           lastError = "Bo‘sh javob qaytdi";
         } catch (err) {
-          lastError = err.message || "Tarmoq xatosi";
+          lastError = err.name === "AbortError" ? "So‘rov vaqti tugadi" : (err.message || "Tarmoq xatosi");
         }
       }
       throw new Error(lastError);
@@ -623,6 +641,8 @@
 
     chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSending) return;
+
       const apiKey = getApiKey();
       if (!apiKey) {
         showNote("Avval 'API Kalit' tugmasi orqali kalitni kiriting.");
@@ -632,6 +652,10 @@
       clearNote();
       const text = promptInput.value.trim();
       if (!text && !attachment) return;
+
+      isSending = true;
+      const submitBtn = chatForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
 
       const s = getActiveSession();
       const userLabel = text || `[${attachment.name}]`;
@@ -652,6 +676,9 @@
         s.messages[loadingIndex].text = answer;
       } catch (err) {
         s.messages[loadingIndex].text = "Xato: " + err.message;
+      } finally {
+        isSending = false;
+        if (submitBtn) submitBtn.disabled = false;
       }
       saveSessions();
       renderChat();
