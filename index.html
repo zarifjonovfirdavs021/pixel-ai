@@ -7,32 +7,21 @@
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="apple-touch-icon" href="./logo.png" />
   <style>
-    :root {
-      --bg: #0f1115;
-      --panel: #151820;
-      --surface: #1b1f27;
-      --border: #2c3342;
-      --text: #e6e8ec;
-      --muted: #9aa3b2;
-      --accent: #2563eb;
-      --primary: #1f8f4e;
-    }
-    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
+      background: #0f1115;
+      color: #e6e8ec;
     }
     .app {
-      max-width: 820px;
+      max-width: 780px;
       margin: 0 auto;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       padding: 16px;
       gap: 12px;
+      box-sizing: border-box;
     }
     .topbar {
       display: flex;
@@ -44,62 +33,51 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 4px 0;
+      padding: 6px 0 2px;
     }
     .logo-row img {
-      width: 60px;
-      height: 60px;
-      border-radius: 15px;
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
       object-fit: cover;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     button, select, input {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: #1b1f27;
+      color: #e6e8ec;
+      border: 1px solid #2e3542;
+      border-radius: 8px;
       padding: 9px 12px;
       font-size: 14px;
     }
-    button { cursor: pointer; }
     button.primary {
-      background: var(--primary);
-      border-color: var(--primary);
+      background: #1f8f4e;
+      border-color: #1f8f4e;
       color: #fff;
       font-weight: 600;
+      cursor: pointer;
     }
-    .status-note {
-      font-size: 13px;
-      color: #fbbf24;
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 10px;
-      padding: 8px 12px;
-      display: none;
-    }
-    .status-note.active { display: block; }
     .chat {
       flex: 1;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: #151820;
+      border: 1px solid #262c38;
+      border-radius: 12px;
       padding: 14px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      min-height: 360px;
     }
     .msg {
-      padding: 10px 13px;
-      border-radius: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
       max-width: 85%;
       white-space: pre-wrap;
       line-height: 1.45;
     }
     .msg.user {
       align-self: flex-end;
-      background: var(--accent);
+      background: #2563eb;
       color: #fff;
     }
     .msg.ai {
@@ -107,165 +85,36 @@
       background: #202531;
       border: 1px solid #303849;
     }
-    .attachment-bar {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
+    .status-note {
       font-size: 13px;
-    }
-    .attachment-bar.active { display: flex; }
-    .preview {
-      width: 48px;
-      height: 48px;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
       border-radius: 8px;
-      object-fit: cover;
+      padding: 8px 12px;
       display: none;
     }
-    .composer-wrap {
-      position: relative;
+    .status-note.active {
+      display: block;
     }
     .composer {
       display: flex;
       gap: 8px;
       align-items: center;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 6px 8px;
-    }
-    .plus-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 999px;
-      padding: 0;
-      font-size: 22px;
-      line-height: 1;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      touch-action: manipulation;
     }
     .composer input[type="text"] {
       flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      padding: 8px 6px;
     }
-    .attach-menu {
-      position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: 78px;
-      max-width: 240px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px;
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-      z-index: 60;
-    }
-    .attach-menu.open { display: flex; }
-    .attach-menu button {
-      text-align: left;
-      background: transparent;
-      border: none;
+    .preview {
+      max-width: 140px;
       border-radius: 8px;
-      padding: 9px 11px;
-    }
-    .attach-menu button:hover { background: rgba(255, 255, 255, 0.06); }
-
-    /* Yon tarix paneli */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
       display: none;
-      z-index: 40;
     }
-    .drawer-backdrop.open { display: block; }
-    .drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 290px;
-      max-width: 84vw;
-      height: 100vh;
-      background: #13161e;
-      border-right: 1px solid var(--border);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transform: translateX(-100%);
-      transition: transform 0.22s ease;
-      z-index: 50;
-    }
-    .drawer.open { transform: translateX(0); }
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .history-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid transparent;
-      font-size: 13px;
-    }
-    .history-item.active { border-color: var(--accent); }
-    .history-title {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .history-del {
-      padding: 4px 7px;
-      font-size: 12px;
-      background: transparent;
-      border-color: transparent;
-      color: var(--muted);
-    }
-    .history-del:hover { color: #f87171; }
   </style>
 </head>
 <body>
-  <div id="drawerBackdrop" class="drawer-backdrop"></div>
-
-  <aside id="historyDrawer" class="drawer" aria-label="Suhbatlar tarixi">
-    <div class="drawer-head">
-      <strong>Tarix</strong>
-      <button id="newChatBtn" type="button">+ Yangi</button>
-    </div>
-    <div id="historyList" class="history-list"></div>
-    <button id="deleteAllBtn" type="button">Barchasini o‘chirish</button>
-  </aside>
-
   <div class="app">
     <div class="topbar">
-      <button id="menuBtn" type="button" aria-label="Tarixni ochish">☰ Tarix</button>
       <strong>Pixel AI</strong>
       <select id="modeSelect">
         <option value="chat">Oddiy suhbat</option>
@@ -284,26 +133,14 @@
 
     <div id="chatBox" class="chat"></div>
 
-    <div id="attachmentBar" class="attachment-bar">
-      <img id="imgPreview" class="preview" alt="Ko‘rib chiqish" />
-      <span id="fileMeta">Fayl biriktirilgan</span>
-      <button id="removeAttachBtn" type="button">✕</button>
-    </div>
+    <img id="imgPreview" class="preview" alt="Rasm" />
 
-    <div class="composer-wrap">
-      <div id="attachMenu" class="attach-menu" role="menu">
-        <button id="camOption" type="button">📷 Kamera</button>
-        <button id="fileOption" type="button">📎 Fayl yuklash</button>
-      </div>
-
-      <form id="chatForm" class="composer">
-        <input id="camInput" type="file" accept="image/*" capture="environment" hidden />
-        <input id="fileInput" type="file" accept="image/*,.txt,.md,.csv,.json,.pdf" hidden />
-        <button id="plusBtn" class="plus-btn" type="button" aria-label="Qo‘shish">+</button>
-        <input id="promptInput" type="text" placeholder="Pixel AI’ga savol yoki topshiriq..." autocomplete="off" />
-        <button class="primary" type="submit">Yuborish</button>
-      </form>
-    </div>
+    <form id="chatForm" class="composer">
+      <input id="imgInput" type="file" accept="image/*" capture="environment" hidden />
+      <button id="camBtn" type="button">📷</button>
+      <input id="promptInput" type="text" placeholder="Pixel AI’ga savol yoki topshiriq..." autocomplete="off" />
+      <button class="primary" type="submit">Yuborish</button>
+    </form>
   </div>
 
   <script>
@@ -312,162 +149,16 @@
       "gemini-3.5-flash",
       "gemini-2.5-flash-lite"
     ];
-    const STORAGE_KEY = "pixel_ai_sessions_v1";
-
-    const menuBtn = document.getElementById("menuBtn");
-    const drawer = document.getElementById("historyDrawer");
-    const backdrop = document.getElementById("drawerBackdrop");
-    const historyList = document.getElementById("historyList");
-    const newChatBtn = document.getElementById("newChatBtn");
-    const deleteAllBtn = document.getElementById("deleteAllBtn");
 
     const chatBox = document.getElementById("chatBox");
     const statusNote = document.getElementById("statusNote");
     const modeSelect = document.getElementById("modeSelect");
     const promptInput = document.getElementById("promptInput");
-
-    const plusBtn = document.getElementById("plusBtn");
-    const attachMenu = document.getElementById("attachMenu");
-    const camOption = document.getElementById("camOption");
-    const fileOption = document.getElementById("fileOption");
-    const camInput = document.getElementById("camInput");
-    const fileInput = document.getElementById("fileInput");
-
-    const attachmentBar = document.getElementById("attachmentBar");
+    const imgInput = document.getElementById("imgInput");
     const imgPreview = document.getElementById("imgPreview");
-    const fileMeta = document.getElementById("fileMeta");
-    const removeAttachBtn = document.getElementById("removeAttachBtn");
     const chatForm = document.getElementById("chatForm");
 
-    let attachment = null; // { kind: "image" | "file", name, mimeType, base64?, text? }
-    let sessions = loadSessions();
-    let activeSessionId = sessions[0]?.id || createSession();
-    let isSending = false;
-
-    function loadSessions() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveSessions() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
-    }
-
-    function createSession() {
-      const id = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-      const item = { id, title: "Yangi suhbat", messages: [] };
-      sessions.unshift(item);
-      activeSessionId = id;
-      saveSessions();
-      return id;
-    }
-
-    function getActiveSession() {
-      return sessions.find(s => s.id === activeSessionId) || sessions[0];
-    }
-
-    function openDrawer() {
-      drawer.classList.add("open");
-      backdrop.classList.add("open");
-      renderHistory();
-    }
-
-    function closeDrawer() {
-      drawer.classList.remove("open");
-      backdrop.classList.remove("open");
-    }
-
-    // Yon tomonga surib ochish (swipe)
-    let touchStartX = 0;
-    let touchStartY = 0;
-    document.addEventListener("touchstart", (e) => {
-      const t = e.touches[0];
-      touchStartX = t.clientX;
-      touchStartY = t.clientY;
-    }, { passive: true });
-
-    document.addEventListener("touchend", (e) => {
-      const t = e.changedTouches[0];
-      const dx = t.clientX - touchStartX;
-      const dy = Math.abs(t.clientY - touchStartY);
-      if (touchStartX < 36 && dx > 70 && dy < 60) openDrawer();
-      if (drawer.classList.contains("open") && dx < -70 && dy < 60) closeDrawer();
-    }, { passive: true });
-
-    menuBtn.addEventListener("click", openDrawer);
-    backdrop.addEventListener("click", closeDrawer);
-
-    newChatBtn.addEventListener("click", () => {
-      createSession();
-      clearAttachment();
-      clearNote();
-      renderChat();
-      renderHistory();
-      closeDrawer();
-    });
-
-    deleteAllBtn.addEventListener("click", () => {
-      sessions = [];
-      createSession();
-      saveSessions();
-      renderChat();
-      renderHistory();
-    });
-
-    function renderHistory() {
-      historyList.innerHTML = "";
-      sessions.forEach(s => {
-        const row = document.createElement("div");
-        row.className = "history-item" + (s.id === activeSessionId ? " active" : "");
-
-        const title = document.createElement("span");
-        title.className = "history-title";
-        title.textContent = s.title || "Yangi suhbat";
-        title.addEventListener("click", () => {
-          activeSessionId = s.id;
-          clearAttachment();
-          clearNote();
-          renderChat();
-          renderHistory();
-          closeDrawer();
-        });
-
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "history-del";
-        del.textContent = "✕";
-        del.addEventListener("click", (e) => {
-          e.stopPropagation();
-          sessions = sessions.filter(x => x.id !== s.id);
-          if (!sessions.length) createSession();
-          else if (activeSessionId === s.id) activeSessionId = sessions[0].id;
-          saveSessions();
-          renderChat();
-          renderHistory();
-        });
-
-        row.append(title, del);
-        historyList.appendChild(row);
-      });
-    }
-
-    function renderChat() {
-      chatBox.innerHTML = "";
-      const s = getActiveSession();
-      if (!s) return;
-      s.messages.forEach(m => {
-        const div = document.createElement("div");
-        div.className = `msg ${m.role}`;
-        div.textContent = m.text;
-        chatBox.appendChild(div);
-      });
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
+    let attachedImage = null; // { base64, mimeType }
 
     function showNote(message) {
       statusNote.textContent = message;
@@ -493,156 +184,103 @@
     });
 
     document.getElementById("clearBtn").addEventListener("click", () => {
-      const s = getActiveSession();
-      if (s) {
-        s.messages = [];
-        s.title = "Yangi suhbat";
-        saveSessions();
-      }
-      clearAttachment();
-      clearNote();
-      renderChat();
-      renderHistory();
-    });
-
-    // + menyusi (pointerdown bilan kechikish va to‘qnashuvsiz)
-    plusBtn.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      attachMenu.classList.toggle("open");
-    });
-    document.addEventListener("pointerdown", (e) => {
-      if (!attachMenu.contains(e.target) && e.target !== plusBtn) {
-        attachMenu.classList.remove("open");
-      }
-    });
-
-    camOption.addEventListener("click", () => {
-      attachMenu.classList.remove("open");
-      requestAnimationFrame(() => camInput.click());
-    });
-    fileOption.addEventListener("click", () => {
-      attachMenu.classList.remove("open");
-      requestAnimationFrame(() => fileInput.click());
-    });
-
-    function clearAttachment() {
-      attachment = null;
-      camInput.value = "";
-      fileInput.value = "";
-      imgPreview.src = "";
+      chatBox.innerHTML = "";
+      attachedImage = null;
       imgPreview.style.display = "none";
-      attachmentBar.classList.remove("active");
-    }
+      imgInput.value = "";
+      clearNote();
+    });
 
-    removeAttachBtn.addEventListener("click", clearAttachment);
+    document.getElementById("camBtn").addEventListener("click", () => imgInput.click());
 
-    function handlePickedFile(file, isCamera) {
+    imgInput.addEventListener("change", () => {
+      const file = imgInput.files?.[0];
       if (!file) return;
-      const mime = file.type || "application/octet-stream";
-      const isText = mime.startsWith("text/") || /\.(txt|md|csv|json)$/i.test(file.name);
-
-      if (mime.startsWith("image/")) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = String(reader.result || "");
-          attachment = {
-            kind: "image",
-            name: file.name || "kamera.jpg",
-            mimeType: mime,
-            base64: result.split(",")[1] || "",
-            previewUrl: result
-          };
-          imgPreview.src = result;
-          imgPreview.style.display = "block";
-          fileMeta.textContent = isCamera ? "Kamera rasmi" : file.name;
-          attachmentBar.classList.add("active");
-        };
-        reader.readAsDataURL(file);
-        return;
-      }
-
       const reader = new FileReader();
       reader.onload = () => {
         const result = String(reader.result || "");
-        if (isText) {
-          attachment = { kind: "file", name: file.name, mimeType: mime, text: result.slice(0, 12000) };
-        } else {
-          attachment = { kind: "file", name: file.name, mimeType: mime, base64: result.split(",")[1] || "" };
-        }
-        imgPreview.style.display = "none";
-        fileMeta.textContent = file.name;
-        attachmentBar.classList.add("active");
+        const base64 = result.split(",")[1] || "";
+        attachedImage = { base64, mimeType: file.type || "image/jpeg" };
+        imgPreview.src = result;
+        imgPreview.style.display = "block";
       };
-      if (isText) reader.readAsText(file);
-      else reader.readAsDataURL(file);
-    }
+      reader.readAsDataURL(file);
+    });
 
-    camInput.addEventListener("change", () => handlePickedFile(camInput.files?.[0], true));
-    fileInput.addEventListener("change", () => handlePickedFile(fileInput.files?.[0], false));
+    function addMessage(text, role) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
 
     function getSystemInstruction(mode) {
       const creatorRule = "Muallif yoki yaratuvchi haqida faqat foydalanuvchi buni aniq so‘ragandagina ayt va javobda Firdavs Zarifjonov deb ko‘rsat; boshqa savollarda muallifni eslatma.";
-      if (mode === "exam") return `${creatorRule} Savol va topshiriqlarni aniq, bosqichma-bosqich va tushunarli tushuntir.`;
-      if (mode === "short") return `${creatorRule} Javobni iloji boricha qisqa va aniq ber.`;
+
+      if (mode === "exam") {
+        return `${creatorRule} Savol va topshiriqlarni aniq, bosqichma-bosqich va tushunarli tushuntir.`;
+      }
+      if (mode === "short") {
+        return `${creatorRule} Javobni iloji boricha qisqa va aniq ber.`;
+      }
       return `${creatorRule} Foydalanuvchiga foydali va aniq yordam ber.`;
     }
 
-    async function fetchWithTimeout(url, options, ms = 15000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), ms);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function callGemini(promptText, currentAttach, mode, apiKey) {
+    async function callGemini(promptText, imageData, mode, apiKey) {
       const parts = [];
-      if (currentAttach?.base64) {
+      if (imageData?.base64) {
         parts.push({
-          inline_data: { mime_type: currentAttach.mimeType, data: currentAttach.base64 }
+          inline_data: {
+            mime_type: imageData.mimeType,
+            data: imageData.base64
+          }
         });
       }
-      const extraText = currentAttach?.text
-        ? `\n\n[Fayl: ${currentAttach.name}]\n${currentAttach.text}`
-        : "";
-      parts.push({ text: (promptText || "Biriktirilgan materialni tahlil qil.") + extraText });
+      parts.push({ text: promptText || "Rasmdagi topshiriqni tahlil qil." });
 
       const payload = {
-        system_instruction: { parts: [{ text: getSystemInstruction(mode) }] },
+        system_instruction: {
+          parts: [{ text: getSystemInstruction(mode) }]
+        },
         contents: [{ parts }]
       };
 
       let lastError = "Noma’lum xato";
+
       for (const model of MODELS) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
         try {
-          const res = await fetchWithTimeout(url, {
+          const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
           const data = await res.json();
+
           if (!res.ok) {
             lastError = data?.error?.message || `HTTP ${res.status}`;
             continue;
           }
-          const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+
+          const reply = data?.candidates?.[0]?.content?.parts
+            ?.map(p => p.text || "")
+            .join("")
+            .trim();
+
           if (reply) return reply;
           lastError = "Bo‘sh javob qaytdi";
         } catch (err) {
-          lastError = err.name === "AbortError" ? "So‘rov vaqti tugadi" : (err.message || "Tarmoq xatosi");
+          lastError = err.message || "Tarmoq xatosi";
         }
       }
+
       throw new Error(lastError);
     }
 
     chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (isSending) return;
-
       const apiKey = getApiKey();
       if (!apiKey) {
         showNote("Avval 'API Kalit' tugmasi orqali kalitni kiriting.");
@@ -651,41 +289,24 @@
 
       clearNote();
       const text = promptInput.value.trim();
-      if (!text && !attachment) return;
+      if (!text && !attachedImage) return;
 
-      isSending = true;
-      const submitBtn = chatForm.querySelector('button[type="submit"]');
-      if (submitBtn) submitBtn.disabled = true;
+      addMessage(text || "[Rasm yuborildi]", "user");
+      const loadingMsg = addMessage("Yozmoqda...", "ai");
 
-      const s = getActiveSession();
-      const userLabel = text || `[${attachment.name}]`;
-      s.messages.push({ role: "user", text: userLabel });
-      if (s.title === "Yangi suhbat") s.title = userLabel.slice(0, 32);
-
-      const loadingIndex = s.messages.push({ role: "ai", text: "Yozmoqda..." }) - 1;
-      saveSessions();
-      renderChat();
-      renderHistory();
-
-      const currentAttach = attachment;
+      const currentImage = attachedImage;
       promptInput.value = "";
-      clearAttachment();
+      attachedImage = null;
+      imgPreview.style.display = "none";
+      imgInput.value = "";
 
       try {
-        const answer = await callGemini(text, currentAttach, modeSelect.value, apiKey);
-        s.messages[loadingIndex].text = answer;
+        const answer = await callGemini(text, currentImage, modeSelect.value, apiKey);
+        loadingMsg.textContent = answer;
       } catch (err) {
-        s.messages[loadingIndex].text = "Xato: " + err.message;
-      } finally {
-        isSending = false;
-        if (submitBtn) submitBtn.disabled = false;
+        loadingMsg.textContent = "Xato: " + err.message;
       }
-      saveSessions();
-      renderChat();
     });
-
-    renderHistory();
-    renderChat();
   </script>
 </body>
 </html>
